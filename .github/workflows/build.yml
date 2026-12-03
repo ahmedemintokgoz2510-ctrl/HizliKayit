@@ -12,12 +12,17 @@ permissions:
 
 jobs:
   build:
-    name: Build APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Kaynak kodunu indir
+      - name: Depoyu indir
         uses: actions/checkout@v4
+
+      - name: ZIP ayıkla
+        run: |
+          mkdir -p extracted
+          unzip -oq HizliKayit.zip -d extracted
+          find extracted -maxdepth 3 -type f | head -80
 
       - name: JDK 17 kur
         uses: actions/setup-java@v4
@@ -25,20 +30,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Gradle önbelleği
+      - name: Gradle 8.9 kur
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Gradle Wrapper izni
-        run: chmod +x gradlew
+      - name: APK derle
+        run: |
+          cd extracted/HizliKayit
+          gradle assembleDebug
 
-      - name: Debug APK oluştur
-        run: ./gradlew assembleDebug
-
-      - name: APK dosyasını yükle
+      - name: APK yükle
         uses: actions/upload-artifact@v4
         with:
           name: HizliKayit-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/HizliKayit/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
           
