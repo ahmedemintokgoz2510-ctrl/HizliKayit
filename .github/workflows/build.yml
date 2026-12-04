@@ -8,7 +8,7 @@ jobs:
       - name: Zip'i aç
         run: |
           mkdir -p extracted
-          unzip -q HizliKayit.zip -d extracted
+          unzip -q HizliKayit.zip(1) -d extracted
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
