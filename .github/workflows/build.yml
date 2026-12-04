@@ -1,50 +1,26 @@
-
-name: HizliKayit Android Build
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
-permissions:
-  contents: read
-
+name: Build APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Depoyu indir
-        uses: actions/checkout@v4
-
-      - name: ZIP ayıkla
+      - uses: actions/checkout@v4
+      - name: Zip'i aç
         run: |
           mkdir -p extracted
-          unzip -oq HizliKayit.zip -d extracted
-          find extracted -maxdepth 3 -type f | head -80
-
-      - name: JDK 17 kur
-        uses: actions/setup-java@v4
+          unzip -q HizliKayit.zip -d extracted
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-
-      - name: Gradle 8.9 kur
-        uses: gradle/actions/setup-gradle@v4
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
-
+          gradle-version: 8.7
       - name: APK derle
-        run: |
-          cd extracted/HizliKayit
-          gradle assembleDebug
-
-      - name: APK yükle
-        uses: actions/upload-artifact@v4
+        working-directory: extracted/HizliKayit
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          name: HizliKayit-APK
+          name: HizliKayit-debug
           path: extracted/HizliKayit/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-          
